@@ -1,26 +1,262 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ============================================================
+   S R Agiwal & Associates — "The Ledger" design system
+   Identity drawn from the double-entry ledger: ruled columnar
+   paper, ink-on-paper precision, tabular figures, the
+   accountant's green, and a brass seal accent.
+   ============================================================ */
+
+@theme {
+  /* palette */
+  --color-ink: #16201b; /* blackened-green ledger ink — text & structure */
+  --color-ink-soft: #3a4942; /* secondary text on paper */
+  --color-ledger: #1f6b4a; /* the accountant's green — primary brand */
+  --color-ledger-deep: #154d36; /* pressed green for hovers */
+  --color-ledger-bright: #46a578; /* emphasis on dark grounds */
+  --color-sage: #cdd9cf; /* hairline rules & borders */
+  --color-sage-soft: #e3eae2; /* faint fills */
+  --color-paper: #f1f4ec; /* page ground — cool worked paper */
+  --color-paper-deep: #e8ece1; /* alternating bands */
+  --color-card: #fcfcf8; /* raised surfaces */
+  --color-brass: #b0894c; /* official seal / stamp accent */
+  --color-brass-soft: #d9c290;
+  --color-rust: #9e4a32; /* the red-ink "in the red" — used sparingly */
+
+  /* type */
+  --font-display: var(--font-display), Georgia, serif;
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+  --font-mono: var(--font-mono), "SF Mono", ui-monospace, monospace;
+
+  /* motion */
+  --ease-ledger: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    font-feature-settings: "kern", "liga", "calt";
+  }
+
+  /* tabular figures everywhere numbers appear in the mono voice */
+  .font-mono,
+  [class*="font-mono"] {
+    font-feature-settings: "kern", "tnum", "zero";
+  }
+
+  ::selection {
+    background: var(--color-ledger);
+    color: var(--color-paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ledger);
+    outline-offset: 3px;
+    border-radius: 1px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.04;
+    text-wrap: balance;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* --- the account code eyebrow: a mono label like a ledger entry --- */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-ledger);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 1.6rem;
+    height: 1px;
+    background: var(--color-brass);
+  }
+
+  /* --- ruled ledger paper: faint horizontal rule lines --- */
+  .ruled {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 2.49rem,
+      color-mix(in srgb, var(--color-sage) 55%, transparent) 2.5rem
+    );
+  }
+
+  /* --- columnar paper: horizontal rules + a left margin rule (red) --- */
+  .columnar {
+    background-image:
+      linear-gradient(
+        to right,
+        transparent calc(2.5rem - 1px),
+        color-mix(in srgb, var(--color-rust) 35%, transparent) 2.5rem,
+        transparent calc(2.5rem + 1px)
+      ),
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 2.24rem,
+        color-mix(in srgb, var(--color-sage) 65%, transparent) 2.25rem
+      );
+  }
+
+  /* --- a hairline-framed worksheet card --- */
+  .sheet {
+    background: var(--color-card);
+    border: 1px solid var(--color-sage);
+    box-shadow:
+      0 1px 0 0 color-mix(in srgb, var(--color-ink) 4%, transparent),
+      0 18px 40px -32px color-mix(in srgb, var(--color-ink) 50%, transparent);
+  }
+
+  /* --- buttons --- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    padding: 0.85rem 1.4rem;
+    border: 1px solid transparent;
+    transition:
+      transform 0.25s var(--ease-ledger),
+      background-color 0.25s var(--ease-ledger),
+      color 0.25s var(--ease-ledger),
+      border-color 0.25s var(--ease-ledger);
+  }
+  .btn-primary {
+    background: var(--color-ledger);
+    color: var(--color-paper);
+  }
+  .btn-primary:hover {
+    background: var(--color-ledger-deep);
+    transform: translateY(-2px);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+  .btn-ghost:hover {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    transform: translateY(-2px);
+  }
+
+  /* --- ledger range slider --- */
+  .ledger-range {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 2px;
+    background: var(--color-sage);
+    cursor: pointer;
+  }
+  .ledger-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    background: var(--color-ledger);
+    border: 2px solid var(--color-card);
+    box-shadow: 0 0 0 1px var(--color-ledger);
+  }
+  .ledger-range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: var(--color-ledger);
+    border: 2px solid var(--color-card);
+  }
+
+  /* --- the audit tick: the firm's seal of confirmation --- */
+  .tick {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    animation: tick-draw 0.6s var(--ease-ledger) forwards;
+  }
+
+  /* section rhythm */
+  .section {
+    padding-block: clamp(4rem, 9vw, 7.5rem);
+  }
+}
+
+/* --- animations --- */
+@keyframes tick-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes post-line {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.post {
+  opacity: 0;
+  animation: post-line 0.7s var(--ease-ledger) forwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal {
+  opacity: 0;
+}
+.reveal.in {
+  animation: rise 0.8s var(--ease-ledger) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .tick {
+    stroke-dashoffset: 0;
+  }
+  .post,
+  .reveal {
+    opacity: 1;
+  }
 }
